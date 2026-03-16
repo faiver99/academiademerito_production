@@ -1,0 +1,4 @@
+app-config.js
+.venv/
+backend/.env
+backend/node_modules/

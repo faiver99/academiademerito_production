@@ -1,0 +1,1053 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador Pruebas CGR 2024-2026</title>
+    <link rel="icon" type="image/x-icon" href="CGR.ico">
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- IMPORTAMOS LA BASE DE DATOS EXTERNA DIVIDIDA EN 10 ARCHIVOS -->
+    <script src="Simulacro1.js"></script>
+    <script src="Simulacro2.js"></script>
+    <script src="Simulacro3.js"></script>
+    <script src="Simulacro4.js"></script>
+    <script src="Simulacro5.js"></script>
+    <script src="Simulacro6.js"></script>
+    <script src="Simulacro7.js"></script>
+    <script src="Simulacro8.js"></script>
+    <script src="Simulacro9.js"></script>
+    <script src="Simulacro10.js"></script>
+    <script src="Simulacro11.js"></script>
+    <script src="Simulacro12.js"></script>
+    <script src="Simulacro13.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f3f4f6; }
+        .option-btn { transition: all 0.2s ease-in-out; }
+        .hidden { display: none !important; }
+        
+        /* Animación suave para la retroalimentación */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in { animation: fadeIn 0.3s ease-out forwards; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #c1c1c1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #a8a8a8; }
+    </style>
+</head>
+<body class="text-gray-800 antialiased min-h-screen flex flex-col">
+
+    <!-- Header -->
+    <header class="bg-blue-900 text-white shadow-md py-3 px-4 sm:py-4 sm:px-6 flex justify-between items-center sticky top-0 z-50">
+        <div class="min-w-0 mr-2">
+            <h1 class="text-sm sm:text-xl font-bold tracking-wider truncate">ENTRENAMIENTO CGR</h1>
+            <p class="text-[10px] sm:text-xs text-blue-200 truncate">Concurso de Méritos 2024-2026</p>
+        </div>
+        <div class="flex items-center space-x-2 sm:space-x-4 shrink-0">
+            <div id="header-timer" class="hidden flex items-center bg-blue-800 px-2 py-1 sm:px-3 sm:py-1 rounded-full border border-blue-700">
+                <svg class="w-3 h-3 sm:w-4 sm:h-4 mr-1 sm:mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                <span id="time-display" class="font-mono font-bold tracking-wider sm:tracking-widest text-sm sm:text-lg">00:00:00</span>
+            </div>
+            <button id="btn-exit" onclick="confirmExit()" class="hidden bg-red-600 hover:bg-red-700 text-white px-3 py-1 sm:px-4 sm:py-1.5 rounded-lg text-xs sm:text-sm font-bold shadow-md transition">
+                Salir
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-grow flex flex-col items-center p-4 sm:p-6">
+        
+        <!-- PANTALLA 1: SELECCIÓN DE SIMULACRO E HISTORIAL -->
+        <div id="screen-setup" class="bg-white rounded-xl shadow-lg w-full max-w-4xl p-5 sm:p-10 animate-fade-in mb-6">
+            <div class="text-center mb-8 sm:mb-10">
+                <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-3">Plataforma de Simulación</h2>
+                <p class="text-gray-600 max-w-2xl mx-auto">Selecciona un simulacro específico para repasar, o elige el modo aleatorio para simular el examen real con la estructura exacta exigida por la UdeA.</p>
+            </div>
+
+            <!-- PANEL DE DIAGNÓSTICO DE ARCHIVOS JS -->
+            <div id="diagnostic-panel" class="mb-6 hidden bg-yellow-50 border border-yellow-200 text-yellow-800 p-4 rounded-lg text-sm">
+                <!-- Se llena por JS -->
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <!-- Opciones Estáticas -->
+                <div class="bg-gray-50 rounded-xl p-6 border border-gray-200 hover:shadow-md transition flex flex-col">
+                    <h3 class="text-lg font-bold text-blue-800 mb-4 border-b pb-2">Repaso Específico</h3>
+                    <div class="space-y-3 flex-grow overflow-y-auto pr-2 max-h-[300px]" id="specific-simulacros-container">
+                        <!-- Botones generados por JS -->
+                    </div>
+                </div>
+
+                <!-- MODO BÚSQUEDA AVANZADA -->
+                <div class="bg-gradient-to-br from-green-50 to-teal-50 rounded-xl p-6 border border-green-200 flex flex-col hover:shadow-md transition">
+                    <div class="flex items-center mb-4">
+                        <svg class="w-6 h-6 text-green-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                        <h3 class="text-lg font-bold text-green-800">Búsqueda Avanzada</h3>
+                    </div>
+                    
+                    <div class="space-y-3 mb-4">
+                        <!-- Búsqueda por Palabra Clave -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">?? Palabra Clave:</label>
+                            <input type="text" id="filter-keyword" placeholder="Ej: auditoría, contratación, responsabilidad..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500">
+                        </div>
+
+                        <!-- Tipo de Pregunta -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">?? Tipo:</label>
+                            <select id="filter-type" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500">
+                                <option value="">-- Todos los tipos --</option>
+                                <option value="basica">Básica</option>
+                                <option value="especifica">Específica</option>
+                                <option value="comportamental">Comportamental</option>
+                            </select>
+                        </div>
+
+                        <!-- Simulacro -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">?? Simulacro:</label>
+                            <select id="filter-simulacro" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500">
+                                <option value="">-- Todos los simulacros --</option>
+                            </select>
+                        </div>
+
+                        <!-- Competencia -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">?? Competencia:</label>
+                            <select id="filter-competencia" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500">
+                                <option value="">-- Todas las competencias --</option>
+                            </select>
+                        </div>
+
+                        <!-- Dimensión -->
+                        <div>
+                            <label class="block text-sm font-bold text-gray-700 mb-1">?? Dimensión:</label>
+                            <select id="filter-dimension" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:border-green-500">
+                                <option value="">-- Todas las dimensiones --</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Resultados y Botón -->
+                    <div class="bg-white rounded-lg p-3 mb-4 text-center">
+                        <p class="text-sm text-gray-600"><span id="filter-results-count" class="font-bold text-green-700">0</span> preguntas encontradas</p>
+                    </div>
+
+                    <button onclick="startFilteredExam()" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-2 px-4 rounded-lg shadow transition">
+                        INICIAR CON FILTROS
+                    </button>
+                </div>
+
+                <!-- Modo Aleatorio -->
+                <div class="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-xl p-6 border border-blue-200 flex flex-col justify-center items-center text-center hover:shadow-md transition">
+                    <div class="bg-blue-100 p-4 rounded-full mb-4 text-blue-600">
+                        <svg class="w-10 h-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-blue-900 mb-2">Simulacro Definitivo Real</h3>
+                    <p class="text-sm text-gray-600 mb-6">Se generará una prueba simulando las 4 horas de la CGR. Las preguntas mantendrán estrictamente el orden: <br><br>?? 1º - Hasta 30 Básicas<br>?? 2º - Hasta 60 Específicas<br>?? 3º - Hasta 40 Comportamentales</p>
+                    
+                    <div class="w-full mt-auto">
+                        <button onclick="startExam('random')" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-4 rounded-lg shadow transition transform hover:-translate-y-0.5">
+                            INICIAR EXAMEN REAL
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECCIÓN DE HISTORIAL -->
+            <div class="mt-8 border-t pt-8">
+                <div class="flex justify-between items-center mb-4">
+                    <h3 class="text-xl font-bold text-gray-800">Historial de Intentos</h3>
+                    <button onclick="clearHistory()" class="text-sm text-red-600 hover:text-red-800 hover:underline">Borrar Historial</button>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full bg-white border border-gray-200 rounded-lg overflow-hidden">
+                        <thead class="bg-gray-50 text-gray-700">
+                            <tr>
+                                <th class="py-3 px-4 text-left text-sm font-semibold">Fecha</th>
+                                <th class="py-3 px-4 text-left text-sm font-semibold">Simulacro</th>
+                                <th class="py-3 px-4 text-center text-sm font-semibold">Puntaje</th>
+                                <th class="py-3 px-4 text-center text-sm font-semibold">Resultado</th>
+                                <th class="py-3 px-4 text-center text-sm font-semibold">Tiempo Utilizado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="history-table-body" class="divide-y divide-gray-200">
+                            <!-- Filas generadas por JS -->
+                        </tbody>
+                    </table>
+                    <p id="empty-history-msg" class="text-center text-gray-500 py-6 hidden">Aún no has completado ningún simulacro.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 2: EXAMEN ACTIVO -->
+        <div id="screen-exam" class="hidden bg-white rounded-xl shadow-lg w-full max-w-4xl flex flex-col min-h-[600px]">
+            
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 h-2 rounded-t-xl overflow-hidden">
+                <div id="progress-bar" class="bg-green-500 h-2 transition-all duration-300" style="width: 0%"></div>
+            </div>
+
+            <div class="p-4 sm:p-8 flex-grow flex flex-col">
+                <!-- Question Header -->
+                <div class="flex flex-col sm:flex-row sm:justify-between items-start mb-6 pb-4 border-b border-gray-100 gap-3 sm:gap-0">
+                    <div>
+                        <span id="q-counter" class="text-sm font-bold text-gray-500 uppercase tracking-wider">Pregunta 1 de 10</span>
+                        <h3 id="q-competency" class="text-base sm:text-lg font-bold text-blue-900 mt-1 leading-tight">Competencia</h3>
+                        <div class="flex flex-wrap gap-2 mt-2">
+                            <span id="q-dimension" class="inline-block px-2 py-1 bg-gray-100 text-gray-600 text-xs rounded border">Dimensión</span>
+                            <span id="q-type" class="inline-block px-2 py-1 bg-indigo-100 text-indigo-700 font-bold text-xs rounded border border-indigo-200">Tipo</span>
+                        </div>
+                    </div>
+                    <div class="bg-blue-50 text-blue-700 px-3 py-1 rounded-md text-xs sm:text-sm font-semibold self-start">
+                        <span id="q-source">Simulacro 1</span>
+                    </div>
+                </div>
+
+                <!-- Context/Case (Oculto si no hay contexto) -->
+                <div id="q-context" class="mb-4 text-gray-700 leading-relaxed p-4 bg-gray-50 rounded-lg border-l-4 border-blue-400 hidden">
+                    Contexto del caso aquí...
+                </div>
+
+                <!-- Question Statement -->
+                <div id="q-statement" class="mb-6 text-lg font-semibold text-gray-900">
+                    Enunciado de la pregunta aquí...
+                </div>
+
+                <!-- Options -->
+                <div id="options-container" class="space-y-3 mb-2 flex-grow">
+                    <!-- Botones generados dinámicamente -->
+                </div>
+
+                <!-- Justification Feedback (Inmediate) -->
+                <div id="justification-box" class="hidden mb-6 mt-4 p-4 sm:p-5 rounded-lg border text-sm">
+                    <!-- Retroalimentación dinámica -->
+                </div>
+
+                <!-- Navigation Controls -->
+                <div class="flex flex-col-reverse sm:flex-row sm:justify-between items-center mt-auto pt-6 border-t border-gray-100 gap-4">
+                    <button id="btn-prev" onclick="navigate(-1)" class="w-full sm:w-auto px-6 py-2 border border-gray-300 text-gray-600 rounded-lg hover:bg-gray-50 font-medium transition disabled:opacity-50 disabled:cursor-not-allowed">
+                        &larr; Anterior
+                    </button>
+                    
+                    <!-- Feedback visual de error al intentar avanzar -->
+                    <div id="error-msg" class="hidden text-red-500 text-xs sm:text-sm font-semibold flex items-center text-center">
+                        <svg class="w-4 h-4 mr-1 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        <span>Debes seleccionar una respuesta para continuar.</span>
+                    </div>
+
+                    <button id="btn-next" onclick="handleNextClick()" class="w-full sm:w-auto px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-bold shadow-sm transition">
+                        Siguiente &rarr;
+                    </button>
+
+                    <button id="btn-finish" onclick="handleFinishClick()" class="hidden w-full sm:w-auto px-6 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 font-bold shadow-sm transition">
+                        Finalizar Prueba
+                    </button>
+                </div>
+
+                <!-- Quick navigation buttons -->
+                <div id="quick-nav" class="w-full overflow-x-auto mt-3 mb-4 text-center"></div>
+            </div>
+        </div>
+
+        <!-- PANTALLA 3: RESULTADOS Y RETROALIMENTACIÓN -->
+        <div id="screen-results" class="hidden bg-white rounded-xl shadow-lg w-full max-w-4xl p-6 sm:p-10">
+            <div class="text-center mb-8 pb-8 border-b border-gray-200">
+                <h2 class="text-3xl font-bold text-gray-800 mb-2">Resultados Finales</h2>
+                <div class="flex justify-center items-center mt-6">
+                    <div class="w-32 h-32 rounded-full border-8 flex items-center justify-center text-4xl font-black" id="score-circle">
+                        <span id="score-text">0/0</span>
+                    </div>
+                </div>
+                <p id="score-message" class="mt-6 text-lg font-medium text-gray-600">¡Buen esfuerzo!</p>
+            </div>
+
+            <!-- DESGLOSE POR COMPONENTES -->
+            <div class="mb-8 grid grid-cols-1 md:grid-cols-3 gap-4" id="breakdown-container">
+                <!-- Generado dinámicamente por JavaScript -->
+            </div>
+
+            <h3 class="text-xl font-bold text-gray-800 mb-6">Revisión Detallada</h3>
+            <div id="review-container" class="space-y-6">
+                <!-- Resumen generado dinámicamente -->
+            </div>
+
+            <div class="mt-10 flex justify-center">
+                <button onclick="returnToMenu()" class="px-8 py-3 bg-blue-900 text-white rounded-lg hover:bg-blue-800 font-bold shadow-md transition">
+                    Volver al Menú Principal
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Modal de confirmación para finalizar -->
+    <div id="finish-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 text-center">
+            <h3 class="text-xl font-bold mb-4">¿Terminar la prueba?</h3>
+            <p class="text-gray-600 mb-6" id="unanswered-warning">Has respondido todas las preguntas.</p>
+            <div class="flex justify-center space-x-4">
+                <button onclick="closeModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 font-medium">Cancelar</button>
+                <button onclick="submitExam()" class="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700 font-medium">Sí, Finalizar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de salida/interrupción -->
+    <div id="exit-modal" class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 text-center">
+            <h3 class="text-xl font-bold mb-4 text-red-600">¿Abandonar el simulacro?</h3>
+            <p class="text-gray-600 mb-6">Si sales ahora, perderás todo tu progreso actual y no se guardarán los resultados.</p>
+            <div class="flex justify-center space-x-4">
+                <button onclick="closeExitModal()" class="px-4 py-2 border border-gray-300 text-gray-700 rounded hover:bg-gray-50 font-medium">Continuar Prueba</button>
+                <button onclick="forceExit()" class="px-4 py-2 bg-red-600 text-white rounded hover:bg-red-700 font-medium">Sí, Abandonar</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- CONSOLIDAR BANCO DE PREGUNTAS DE 10 ARCHIVOS CON DIAGNÓSTICO ---
+        let questionBank = [];
+        let loadedFilesCount = 0;
+        let loadedFilesList = [];
+
+        // Comprobamos cuáles variables (bancos) existen y las unimos
+        if (typeof bank1 !== 'undefined') { questionBank = questionBank.concat(bank1); loadedFilesCount++; loadedFilesList.push('bank1'); }
+        if (typeof bank2 !== 'undefined') { questionBank = questionBank.concat(bank2); loadedFilesCount++; loadedFilesList.push('bank2'); }
+        if (typeof bank3 !== 'undefined') { questionBank = questionBank.concat(bank3); loadedFilesCount++; loadedFilesList.push('bank3'); }
+        if (typeof bank4 !== 'undefined') { questionBank = questionBank.concat(bank4); loadedFilesCount++; loadedFilesList.push('bank4'); }
+        if (typeof bank5 !== 'undefined') { questionBank = questionBank.concat(bank5); loadedFilesCount++; loadedFilesList.push('bank5'); }
+        if (typeof bank6 !== 'undefined') { questionBank = questionBank.concat(bank6); loadedFilesCount++; loadedFilesList.push('bank6'); }
+        if (typeof bank7 !== 'undefined') { questionBank = questionBank.concat(bank7); loadedFilesCount++; loadedFilesList.push('bank7'); }
+        if (typeof bank8 !== 'undefined') { questionBank = questionBank.concat(bank8); loadedFilesCount++; loadedFilesList.push('bank8'); }
+        if (typeof bank9 !== 'undefined') { questionBank = questionBank.concat(bank9); loadedFilesCount++; loadedFilesList.push('bank9'); }
+        if (typeof bank10 !== 'undefined') { questionBank = questionBank.concat(bank10); loadedFilesCount++; loadedFilesList.push('bank10'); }
+        if (typeof bank11 !== 'undefined') { questionBank = questionBank.concat(bank11); loadedFilesCount++; loadedFilesList.push('bank11 (test)'); }
+        if (typeof bank12 !== 'undefined') { questionBank = questionBank.concat(bank12); loadedFilesCount++; loadedFilesList.push('bank12'); }
+        if (typeof bank13 !== 'undefined') { questionBank = questionBank.concat(bank13); loadedFilesCount++; loadedFilesList.push('bank13'); }
+
+        // --- LÓGICA PRINCIPAL ---
+        const orderPriority = { 'basica': 1, 'especifica': 2, 'comportamental': 3 };
+
+        let uniqueSimulacros = [];
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = {};
+        let timerInterval;
+        let timeRemaining = 0;
+        let initialTime = 0;
+        let currentExamName = "";
+
+        // Inicializar Historial
+        let examHistory = JSON.parse(localStorage.getItem('cgr_exam_history')) || [];
+
+        window.onload = () => {
+            renderHistory();
+            const container = document.getElementById('specific-simulacros-container');
+            const diagnosticPanel = document.getElementById('diagnostic-panel');
+            
+            // LÓGICA DE DIAGNÓSTICO
+            if(questionBank.length === 0) {
+                diagnosticPanel.classList.remove('hidden');
+                diagnosticPanel.className = "mb-6 bg-red-50 border border-red-200 text-red-800 p-5 rounded-lg text-sm shadow-sm";
+                diagnosticPanel.innerHTML = `
+                    <h4 class='font-bold text-lg mb-2 flex items-center'>
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                        ERROR: No se detectó ninguna pregunta
+                    </h4>
+                    <p class="mb-3">El simulador está buscando los archivos <b>preguntas_1.js</b> hasta <b>preguntas_12.js</b> pero no encontró información válida. Por favor verifica lo siguiente:</p>
+                    <ol class='list-decimal ml-5 space-y-2'>
+                        <li>¿Creaste el archivo <code class="bg-white px-1 border rounded">preguntas_1.js</code> y lo guardaste en la misma carpeta que este HTML?</li>
+                        <li>Dentro del archivo, ¿le cambiaste el nombre a la variable? Recuerda que el archivo 1 debe empezar estrictamente con <code class="bg-white text-blue-600 px-1 border rounded font-mono">const bank1 = [</code> (Y el archivo 2 con bank2, etc.).</li>
+                        <li><b>El error más común:</b> Revisa que no te falte ninguna coma (<code class="font-bold">,</code>) o comilla (<code class="font-bold">"</code>) al copiar y pegar tus preguntas. Un solo símbolo mal puesto rompe todo el archivo JS.</li>
+                    </ol>
+                `;
+                container.innerHTML = "<p class='text-sm text-gray-500 italic p-4'>Esperando a que soluciones el error en tus archivos .js...</p>";
+                return;
+            } else {
+                // Mostrar panel de éxito
+                diagnosticPanel.classList.remove('hidden');
+                diagnosticPanel.className = "mb-6 bg-green-50 border border-green-200 text-green-800 p-4 rounded-lg text-sm shadow-sm";
+                diagnosticPanel.innerHTML = `
+                    <div class="flex items-center font-bold mb-1">
+                        <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                        ¡Base de datos cargada con éxito!
+                    </div>
+                    <p>Se leyeron correctamente <b>${loadedFilesCount} archivo(s)</b>.<br> Total de preguntas cargadas listas para usar: <b>${questionBank.length}</b>.</p>
+                `;
+            }
+
+            // EXTRAER NOMBRES DE SIMULACROS CORRECTAMENTE
+            uniqueSimulacros = [...new Set(questionBank.map(q => {
+                if (q.simulacro) {
+                    const parts = q.simulacro.split(" ");
+                    if (parts[0] === "Comportamental" && parts.length >= 3) {
+                        return parts[1] + " " + parts[2];
+                    }
+                    return parts[0] + (parts[1] ? " " + parts[1] : "");
+                }
+                return "Simulacro Desconocido";
+            }))].filter(sim => sim !== "Simulacro Desconocido" && sim !== "undefined undefined" && sim.trim() !== "");
+
+            // Orden numérico de simulacros (Simulacro 1, 2, …) para evitar 1,10,11...
+            uniqueSimulacros.sort((a, b) => {
+                const extractNum = s => {
+                    const m = s.match(/(\d+)/);
+                    return m ? parseInt(m[1], 10) : Infinity;
+                };
+                const nA = extractNum(a);
+                const nB = extractNum(b);
+                if (nA !== nB) return nA - nB;
+                return a.localeCompare(b);
+            });
+
+            uniqueSimulacros.forEach(sim => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left px-4 py-3 rounded-lg border border-blue-100 bg-white hover:bg-blue-50 hover:border-blue-300 text-blue-800 font-medium transition shadow-sm flex justify-between items-center";
+                btn.innerHTML = `<span>${sim}</span> <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>`;
+                btn.onclick = () => startExam('specific', sim);
+                container.appendChild(btn);
+            });
+
+            // INICIALIZAR FILTROS DE BÚSQUEDA AVANZADA
+            initializeFilters();
+        };
+
+        function initializeFilters() {
+            // Extraer opciones únicas de simulacro, competencia y dimensión
+            const uniqueSimsFilter = [...new Set(questionBank.map(q => q.simulacro || '').filter(s => s))];
+            uniqueSimsFilter.sort((a, b) => {
+                const extractNum = s => { const m = s.match(/(\d+)/); return m ? parseInt(m[1], 10) : Infinity; };
+                const nA = extractNum(a), nB = extractNum(b);
+                if (nA !== nB) return nA - nB;
+                return a.localeCompare(b);
+            });
+
+            const uniqueCompetencias = [...new Set(questionBank.map(q => q.competencia || q.competency || '').filter(s => s))];
+            uniqueCompetencias.sort();
+
+            const uniqueDimensiones = [...new Set(questionBank.map(q => q.dimension || '').filter(s => s))];
+            uniqueDimensiones.sort();
+
+            // Poblar select de simulacros
+            const simSelect = document.getElementById('filter-simulacro');
+            uniqueSimsFilter.forEach(sim => {
+                const option = document.createElement('option');
+                option.value = sim;
+                option.textContent = sim;
+                simSelect.appendChild(option);
+            });
+
+            // Poblar select de competencias
+            const compSelect = document.getElementById('filter-competencia');
+            uniqueCompetencias.forEach(comp => {
+                const option = document.createElement('option');
+                option.value = comp;
+                option.textContent = comp;
+                compSelect.appendChild(option);
+            });
+
+            // Poblar select de dimensiones
+            const dimSelect = document.getElementById('filter-dimension');
+            uniqueDimensiones.forEach(dim => {
+                const option = document.createElement('option');
+                option.value = dim;
+                option.textContent = dim;
+                dimSelect.appendChild(option);
+            });
+
+            // Agregar event listeners para actualizar resultados en tiempo real
+            document.getElementById('filter-keyword').addEventListener('input', updateFilterResults);
+            document.getElementById('filter-type').addEventListener('change', updateFilterResults);
+            document.getElementById('filter-simulacro').addEventListener('change', updateFilterResults);
+            document.getElementById('filter-competencia').addEventListener('change', updateFilterResults);
+            document.getElementById('filter-dimension').addEventListener('change', updateFilterResults);
+
+            // Inicializar conteo
+            updateFilterResults();
+        }
+
+        function getFilteredQuestions() {
+            const keyword = document.getElementById('filter-keyword').value.toLowerCase();
+            const typeFilter = document.getElementById('filter-type').value;
+            const simFilter = document.getElementById('filter-simulacro').value;
+            const compFilter = document.getElementById('filter-competencia').value;
+            const dimFilter = document.getElementById('filter-dimension').value;
+
+            return questionBank.filter(q => {
+                // Filtro por palabra clave en enunciado, caso o competencia
+                if (keyword && !((q.enunciado || q.statement || '').toLowerCase().includes(keyword) ||
+                    (q.caso || '').toLowerCase().includes(keyword) ||
+                    (q.competencia || q.competency || '').toLowerCase().includes(keyword))) {
+                    return false;
+                }
+
+                // Filtro por tipo
+                if (typeFilter && q.type !== typeFilter) return false;
+
+                // Filtro por simulacro
+                if (simFilter && (q.simulacro || '') !== simFilter) return false;
+
+                // Filtro por competencia
+                if (compFilter && (q.competencia || q.competency || '') !== compFilter) return false;
+
+                // Filtro por dimensión
+                if (dimFilter && (q.dimension || '') !== dimFilter) return false;
+
+                return true;
+            });
+        }
+
+        function updateFilterResults() {
+            const filtered = getFilteredQuestions();
+            document.getElementById('filter-results-count').textContent = filtered.length;
+        }
+
+        function startFilteredExam() {
+            const filteredQuestions = getFilteredQuestions();
+            if (filteredQuestions.length === 0) {
+                alert('No hay preguntas que coincidan con los filtros seleccionados.');
+                return;
+            }
+
+            currentQuestions = filteredQuestions;
+            currentQuestions.sort((a, b) => (orderPriority[a.type] || 4) - (orderPriority[b.type] || 4));
+            currentIndex = 0;
+            userAnswers = {};
+            timeRemaining = currentQuestions.length * 108; // ~1.8 min por pregunta
+            initialTime = timeRemaining;
+            currentExamName = `Búsqueda Personalizada (${currentQuestions.length} preguntas)`;
+
+            document.getElementById('header-timer').classList.remove('hidden');
+            document.getElementById('btn-exit').classList.remove('hidden');
+            updateTimerDisplay();
+            timerInterval = setInterval(timerTick, 1000);
+
+            document.getElementById('screen-setup').classList.add('hidden');
+            document.getElementById('screen-exam').classList.remove('hidden');
+            renderQuestion();
+            window.scrollTo(0, 0);
+        }
+
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function startExam(mode, filterValue = null) {
+            if (questionBank.length === 0) return;
+
+            if (mode === 'specific') {
+                // FILTRO EXACTO CORREGIDO PARA EVITAR QUE "Simulacro 1" JALE "Simulacro 10"
+                currentQuestions = questionBank.filter(q => {
+                    if (!q.simulacro) return false;
+                    
+                    let simName = "";
+                    const parts = q.simulacro.split(" ");
+                    if (parts[0] === "Comportamental" && parts.length >= 3) {
+                        simName = parts[1] + " " + parts[2];
+                    } else {
+                        simName = parts[0] + (parts[1] ? " " + parts[1] : "");
+                    }
+                    
+                    return simName === filterValue;
+                });
+                
+                // ORDENAR ESTRICTAMENTE: 1. Básica, 2. Específica, 3. Comportamental
+                currentQuestions.sort((a, b) => (orderPriority[a.type] || 4) - (orderPriority[b.type] || 4));
+                
+                timeRemaining = currentQuestions.length * 108; 
+                currentExamName = filterValue;
+
+            } else if (mode === 'random') {
+                const basicas = questionBank.filter(q => q.type === 'basica');
+                const especificas = questionBank.filter(q => q.type === 'especifica');
+                const comportamentales = questionBank.filter(q => q.type === 'comportamental');
+
+                // Mezclar las preguntas DENTRO de cada categoría y tomar el MÁXIMO disponible hasta el límite
+                const selectedBasicas = shuffleArray([...basicas]).slice(0, 30);
+                const selectedEspecificas = shuffleArray([...especificas]).slice(0, 60);
+                const selectedComportamentales = shuffleArray([...comportamentales]).slice(0, 40);
+
+                // CONCATENAR EN EL ORDEN EXACTO (NO se aplica shuffleArray al resultado total)
+                currentQuestions = [...selectedBasicas, ...selectedEspecificas, ...selectedComportamentales];
+
+                // Adaptar el tiempo en función de la cantidad real de preguntas que logró recolectar
+                if (currentQuestions.length === 130) {
+                     timeRemaining = 14400; 
+                } else {
+                     timeRemaining = currentQuestions.length * 110; // ~1.8 min por pregunta disponible
+                }
+                currentExamName = "Simulacro Aleatorio Definitivo";
+            }
+
+            if (currentQuestions.length === 0) return;
+
+            currentIndex = 0;
+            userAnswers = {};
+            initialTime = timeRemaining;
+            
+            document.getElementById('header-timer').classList.remove('hidden');
+            document.getElementById('btn-exit').classList.remove('hidden');
+            updateTimerDisplay();
+            timerInterval = setInterval(timerTick, 1000);
+
+            document.getElementById('screen-setup').classList.add('hidden');
+            document.getElementById('screen-exam').classList.remove('hidden');
+            
+            renderQuestion();
+        }
+
+        function timerTick() {
+            timeRemaining--;
+            updateTimerDisplay();
+            if (timeRemaining <= 0) {
+                clearInterval(timerInterval);
+                alert("¡Se agotó el tiempo! Se enviarán tus respuestas actuales.");
+                submitExam();
+            }
+        }
+
+        function updateTimerDisplay() {
+            const hours = Math.floor(timeRemaining / 3600);
+            const minutes = Math.floor((timeRemaining % 3600) / 60);
+            const seconds = timeRemaining % 60;
+            
+            document.getElementById('time-display').innerText = 
+                `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if(timeRemaining < 300) {
+                document.getElementById('header-timer').classList.remove('bg-blue-800', 'border-blue-700');
+                document.getElementById('header-timer').classList.add('bg-red-600', 'border-red-500', 'animate-pulse');
+            }
+        }
+
+        function renderQuestion() {
+            // Ocultar mensaje de error si está visible
+            document.getElementById('error-msg').classList.add('hidden');
+            
+            const q = currentQuestions[currentIndex];
+            
+            document.getElementById('q-counter').innerText = `Pregunta ${currentIndex + 1} de ${currentQuestions.length}`;
+            document.getElementById('q-competency').innerText = q.competencia || q.competency || 'Competencia no especificada';
+            document.getElementById('q-dimension').innerText = `Dimensión: ${q.dimension || 'N/A'}`;
+            
+            const typeBadge = document.getElementById('q-type');
+            typeBadge.innerText = q.type ? q.type.toUpperCase() : 'GENERAL';
+            if(q.type === 'basica') typeBadge.className = "inline-block px-2 py-1 bg-green-100 text-green-700 font-bold text-xs rounded border border-green-200";
+            if(q.type === 'especifica') typeBadge.className = "inline-block px-2 py-1 bg-purple-100 text-purple-700 font-bold text-xs rounded border border-purple-200";
+            if(q.type === 'comportamental') typeBadge.className = "inline-block px-2 py-1 bg-orange-100 text-orange-700 font-bold text-xs rounded border border-orange-200";
+
+            document.getElementById('q-source').innerText = q.simulacro || 'Extra';
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / currentQuestions.length) * 100}%`;
+            
+            // LÓGICA DE OCULTAMIENTO INTELIGENTE DEL CONTEXTO Y ENUNCIADO A PRUEBA DE BALAS
+            const contextBox = document.getElementById('q-context');
+            // Busca múltiples palabras clave para no perder el contexto
+            const textContext = q.context || q.caso || q.contexto || ''; 
+            
+            if (textContext && textContext.trim() !== '') {
+                contextBox.innerHTML = textContext;
+                contextBox.classList.remove('hidden');
+            } else {
+                contextBox.classList.add('hidden'); // Lo oculta si está vacío para ahorrar espacio
+            }
+
+            // Renderizar el enunciado principal (Busca statement, enunciado o pregunta)
+            document.getElementById('q-statement').innerText = q.statement || q.enunciado || q.pregunta || '';
+
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            const savedAnswer = userAnswers[currentIndex];
+            const isAnswered = !!savedAnswer;
+            const isCorrect = isAnswered ? savedAnswer === q.RespuestaCorrecta : false;
+
+            // algunas preguntas usan "opciones" en lugar de "options" (archivo JS en español)
+            const opts = q.options || q.opciones || {};
+
+            for (const [key, value] of Object.entries(opts)) {
+                const btn = document.createElement('button');
+                
+                let btnClass = "option-btn w-full text-left p-4 rounded-lg border flex items-start space-x-3 transition ";
+                let textClass = "text-blue-600";
+                let iconHtml = "";
+
+                if (isAnswered) {
+                    btn.disabled = true;
+                    btn.style.cursor = 'default';
+                    
+                    const correctKey = q.RespuestaCorrecta || q.correctAnswer;
+
+                    if (key === correctKey) {
+                        btnClass += "border-green-500 bg-green-50 text-green-900 ring-2 ring-green-200";
+                        textClass = "text-green-600";
+                        iconHtml = `<svg class="w-6 h-6 text-green-500 ml-auto shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`;
+                    } else if (key === savedAnswer && !isCorrect) {
+                        btnClass += "border-red-500 bg-red-50 text-red-900 ring-2 ring-red-200";
+                        textClass = "text-red-600";
+                        iconHtml = `<svg class="w-6 h-6 text-red-500 ml-auto shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+                    } else {
+                        btnClass += "border-gray-200 bg-gray-50 text-gray-400 opacity-60";
+                        textClass = "text-gray-400";
+                    }
+                } else {
+                    btnClass += "border-gray-300 bg-white text-gray-700 hover:bg-blue-50 hover:border-blue-300 cursor-pointer shadow-sm";
+                }
+
+                btn.className = btnClass;
+                if (!isAnswered) {
+                    btn.onclick = () => selectOption(key);
+                }
+                
+                btn.innerHTML = `
+                    <span class="font-bold shrink-0 mt-0.5 ${textClass}">${key}.</span>
+                    <span class="flex-grow">${value}</span>
+                    ${iconHtml}
+                `;
+                optionsContainer.appendChild(btn);
+            }
+
+            const justBox = document.getElementById('justification-box');
+            if (isAnswered) {
+                justBox.classList.remove('hidden');
+                if (isCorrect) {
+                    justBox.className = 'mb-6 mt-4 p-4 sm:p-5 rounded-lg border border-green-300 bg-green-50 text-green-900 shadow-inner animate-fade-in text-sm';
+                    justBox.innerHTML = `<div class="font-bold text-green-700 mb-2 flex items-center text-base"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> ¡Respuesta Correcta!</div><p>${q.justification || q.justificacion || 'Sin justificación provista.'}</p>`;
+                } else {
+                    justBox.className = 'mb-6 mt-4 p-4 sm:p-5 rounded-lg border border-red-300 bg-red-50 text-red-900 shadow-inner animate-fade-in text-sm';
+                    justBox.innerHTML = `<div class="font-bold text-red-700 mb-2 flex items-center text-base"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg> Respuesta Incorrecta</div><p><span class="font-semibold block mb-1">Justificación:</span> ${q.justification || q.justificacion || 'Sin justificación provista.'}</p>`;
+                }
+            } else {
+                justBox.classList.add('hidden');
+            }
+
+            document.getElementById('btn-prev').disabled = currentIndex === 0;
+            if (currentIndex === currentQuestions.length - 1) {
+                document.getElementById('btn-next').classList.add('hidden');
+                document.getElementById('btn-finish').classList.remove('hidden');
+            } else {
+                document.getElementById('btn-next').classList.remove('hidden');
+                document.getElementById('btn-finish').classList.add('hidden');
+            }
+            // actualizar navegación rápida
+            updateQuickNav();
+        }
+
+        function selectOption(key) {
+            if (userAnswers[currentIndex]) return; 
+            userAnswers[currentIndex] = key;
+            document.getElementById('error-msg').classList.add('hidden'); 
+            renderQuestion(); 
+        }
+
+        function navigateTo(idx) {
+            if(idx < 0 || idx >= currentQuestions.length) return;
+            currentIndex = idx;
+            renderQuestion();
+        }
+
+        function handleNextClick() {
+            if (!userAnswers[currentIndex]) {
+                document.getElementById('error-msg').classList.remove('hidden');
+                return;
+            }
+            navigate(1);
+        }
+
+        function handleFinishClick() {
+            if (!userAnswers[currentIndex]) {
+                document.getElementById('error-msg').classList.remove('hidden');
+                return;
+            }
+            confirmFinish();
+        }
+
+        function navigate(direction) {
+            currentIndex += direction;
+            renderQuestion();
+        }
+
+        function updateQuickNav() {
+            const container = document.getElementById('quick-nav');
+            container.innerHTML = '';
+            currentQuestions.forEach((q, idx) => {
+                const btn = document.createElement('button');
+                let classes = 'mx-1 w-6 h-6 text-xs rounded-full ';
+                if (idx === currentIndex) {
+                    classes += 'bg-blue-600 text-white';
+                } else if (userAnswers[idx]) {
+                    const correctKey = q.RespuestaCorrecta || q.correctAnswer;
+                    if (userAnswers[idx] === correctKey) {
+                        classes += 'bg-green-300 text-green-900 hover:bg-green-200';
+                    } else {
+                        classes += 'bg-red-300 text-red-900 hover:bg-red-200';
+                    }
+                } else {
+                    classes += 'bg-gray-200 text-gray-700 hover:bg-blue-100';
+                }
+                btn.className = classes;
+                btn.textContent = idx + 1;
+                btn.onclick = () => navigateTo(idx);
+                container.appendChild(btn);
+            });
+        }
+
+        function confirmFinish() {
+            const answeredCount = Object.keys(userAnswers).length;
+            const warningEl = document.getElementById('unanswered-warning');
+            
+            if (answeredCount < currentQuestions.length) {
+                const missing = currentQuestions.length - answeredCount;
+                warningEl.innerHTML = `<span class="text-red-600 font-bold">¡Atención!</span> Te faltan ${missing} preguntas por responder. Al finalizar se contarán como incorrectas.`;
+            } else {
+                warningEl.innerText = "Has respondido todas las preguntas. ¿Deseas ver tus resultados globales?";
+            }
+            
+            document.getElementById('finish-modal').classList.remove('hidden');
+        }
+
+        function closeModal() {
+            document.getElementById('finish-modal').classList.add('hidden');
+        }
+
+        function submitExam() {
+            clearInterval(timerInterval);
+            document.getElementById('finish-modal').classList.add('hidden');
+            document.getElementById('screen-exam').classList.add('hidden');
+            document.getElementById('header-timer').classList.add('hidden');
+            document.getElementById('btn-exit').classList.add('hidden');
+            
+            calculateAndShowResults();
+        }
+
+        function confirmExit() {
+            document.getElementById('exit-modal').classList.remove('hidden');
+        }
+
+        function closeExitModal() {
+            document.getElementById('exit-modal').classList.add('hidden');
+        }
+
+        function forceExit() {
+            clearInterval(timerInterval);
+            document.getElementById('exit-modal').classList.add('hidden');
+            document.getElementById('screen-exam').classList.add('hidden');
+            document.getElementById('screen-setup').classList.remove('hidden');
+            document.getElementById('header-timer').classList.add('hidden');
+            document.getElementById('btn-exit').classList.add('hidden');
+            
+            document.getElementById('header-timer').classList.remove('bg-red-600', 'border-red-500', 'animate-pulse');
+            document.getElementById('header-timer').classList.add('bg-blue-800', 'border-blue-700');
+            window.scrollTo(0,0);
+        }
+
+        function formatTimeUsed(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${h > 0 ? h + 'h ' : ''}${m}m ${s}s`;
+        }
+
+        function calculateAndShowResults() {
+            let correctCount = 0;
+            
+            // Inicializar contadores por tipo
+            const byType = {
+                basica: { correct: 0, total: 0 },
+                especifica: { correct: 0, total: 0 },
+                comportamental: { correct: 0, total: 0 }
+            };
+            
+            const reviewContainer = document.getElementById('review-container');
+            reviewContainer.innerHTML = '';
+
+            currentQuestions.forEach((q, index) => {
+                const uAnswer = userAnswers[index];
+                const correctKey = q.RespuestaCorrecta || q.correctAnswer;
+                const opts = q.options || q.opciones || {};
+                const isCorrect = uAnswer === correctKey;
+                
+                if (isCorrect) correctCount++;
+                
+                // Contar por tipo
+                const qType = q.type || 'especifica';
+                if (byType[qType]) {
+                    byType[qType].total++;
+                    if (isCorrect) byType[qType].correct++;
+                } else {
+                    // Si hay un tipo no reconocido, crearlo
+                    if (!byType[qType]) byType[qType] = { correct: 0, total: 0 };
+                    byType[qType].total++;
+                    if (isCorrect) byType[qType].correct++;
+                }
+
+                const resultDiv = document.createElement('div');
+                resultDiv.className = `p-5 rounded-lg border-l-4 ${isCorrect ? 'bg-green-50 border-green-500' : 'bg-red-50 border-red-500'}`;
+                
+                let iconHtml = isCorrect 
+                    ? `<svg class="w-6 h-6 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>`
+                    : `<svg class="w-6 h-6 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>`;
+
+                let optionTextUser = uAnswer ? opts[uAnswer] : "No respondida (Omitida)";
+                let optionTextCorrect = opts[correctKey] || correctKey;
+
+                resultDiv.innerHTML = `
+                    <div class="flex items-start justify-between mb-2">
+                        <h4 class="font-bold text-gray-800">Pregunta ${index + 1} <span class="text-xs font-normal text-gray-500 ml-2">(${q.type ? q.type.toUpperCase() : 'ESPECÍFICA'})</span></h4>
+                        ${iconHtml}
+                    </div>
+                    <p class="text-sm text-gray-600 italic mb-2">${q.competencia || q.competency || ''}</p>
+                    <p class="text-gray-800 mb-3">${q.statement || q.enunciado || q.pregunta || ''}</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                        <div class="bg-white p-3 rounded border ${isCorrect ? 'border-green-200' : 'border-red-200'}">
+                            <span class="font-bold block text-gray-500 mb-1">Tu respuesta:</span>
+                            <span class="${isCorrect ? 'text-green-700 font-medium' : 'text-red-700'}">${uAnswer ? uAnswer + '. ' + optionTextUser : optionTextUser}</span>
+                        </div>
+                        ${!isCorrect ? `
+                        <div class="bg-white p-3 rounded border border-green-200">
+                            <span class="font-bold block text-gray-500 mb-1">Respuesta Correcta:</span>
+                            <span class="text-green-700 font-medium">${correctKey}. ${optionTextCorrect}</span>
+                        </div>` : ''}
+                    </div>
+                `;
+                reviewContainer.appendChild(resultDiv);
+            });
+
+            const percentage = (correctCount / currentQuestions.length) * 100;
+            document.getElementById('score-text').innerText = `${correctCount}/${currentQuestions.length}`;
+            
+            // RENDERIZAR DESGLOSE POR COMPONENTES
+            const breakdownContainer = document.getElementById('breakdown-container');
+            breakdownContainer.innerHTML = '';
+            
+            const typeLabels = {
+                basica: 'Básicas',
+                especifica: 'Específicas',
+                comportamental: 'Comportamentales'
+            };
+            
+            const typeColors = {
+                basica: { bg: 'bg-blue-50', border: 'border-blue-300', text: 'text-blue-700' },
+                especifica: { bg: 'bg-purple-50', border: 'border-purple-300', text: 'text-purple-700' },
+                comportamental: { bg: 'bg-amber-50', border: 'border-amber-300', text: 'text-amber-700' }
+            };
+            
+            for (const [type, data] of Object.entries(byType)) {
+                if (data.total > 0) {
+                    const pct = ((data.correct / data.total) * 100).toFixed(1);
+                    const colors = typeColors[type] || { bg: 'bg-gray-50', border: 'border-gray-300', text: 'text-gray-700' };
+                    
+                    const card = document.createElement('div');
+                    card.className = `${colors.bg} border-2 ${colors.border} rounded-lg p-5 text-center`;
+                    card.innerHTML = `
+                        <h4 class="font-bold ${colors.text} mb-2">${typeLabels[type] || type.charAt(0).toUpperCase() + type.slice(1)}</h4>
+                        <p class="text-3xl font-black ${colors.text} mb-2">${data.correct}/${data.total}</p>
+                        <p class="text-sm text-gray-600">${pct}%</p>
+                    `;
+                    breakdownContainer.appendChild(card);
+                }
+            }
+            
+            const circle = document.getElementById('score-circle');
+            const msg = document.getElementById('score-message');
+            
+            circle.className = "w-32 h-32 rounded-full border-8 flex items-center justify-center text-4xl font-black";
+            
+            let status = "";
+            let statusClass = "";
+
+            if (percentage >= 60) {
+                circle.classList.add('border-green-500', 'text-green-600');
+                msg.innerText = `¡Excelente! Has superado el umbral aprobatorio (${percentage.toFixed(1)}%).`;
+                status = "Aprobado";
+                statusClass = "text-green-600 bg-green-100 px-2 py-1 rounded font-bold";
+            } else {
+                circle.classList.add('border-red-500', 'text-red-600');
+                msg.innerText = `Obtuviste ${percentage.toFixed(1)}%. No superaste el umbral aprobatorio (60%). ¡A seguir repasando!`;
+                status = "Reprobado";
+                statusClass = "text-red-600 bg-red-100 px-2 py-1 rounded font-bold";
+            }
+
+            // Save to History
+            const timeUsed = initialTime - timeRemaining;
+            const date = new Date();
+            const dateString = `${date.toLocaleDateString()} ${date.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+
+            const attempt = {
+                date: dateString,
+                simulacro: currentExamName,
+                score: `${correctCount}/${currentQuestions.length} (${percentage.toFixed(1)}%)`,
+                statusText: status,
+                statusClass: statusClass,
+                time: formatTimeUsed(timeUsed)
+            };
+
+            examHistory.unshift(attempt); // Agrega al principio
+            localStorage.setItem('cgr_exam_history', JSON.stringify(examHistory));
+
+            document.getElementById('screen-results').classList.remove('hidden');
+        }
+
+        function renderHistory() {
+            const tbody = document.getElementById('history-table-body');
+            const emptyMsg = document.getElementById('empty-history-msg');
+            
+            tbody.innerHTML = '';
+
+            if (examHistory.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                tbody.parentElement.classList.add('hidden');
+            } else {
+                emptyMsg.classList.add('hidden');
+                tbody.parentElement.classList.remove('hidden');
+
+                examHistory.forEach(attempt => {
+                    const tr = document.createElement('tr');
+                    tr.className = "hover:bg-gray-50";
+                    tr.innerHTML = `
+                        <td class="py-3 px-4 text-sm text-gray-700 whitespace-nowrap">${attempt.date}</td>
+                        <td class="py-3 px-4 text-sm text-gray-900 font-medium">${attempt.simulacro}</td>
+                        <td class="py-3 px-4 text-sm text-center text-gray-700">${attempt.score}</td>
+                        <td class="py-3 px-4 text-sm text-center"><span class="${attempt.statusClass}">${attempt.statusText}</span></td>
+                        <td class="py-3 px-4 text-sm text-center text-gray-500">${attempt.time}</td>
+                    `;
+                    tbody.appendChild(tr);
+                });
+            }
+        }
+
+        function clearHistory() {
+            if(confirm("¿Estás seguro de que deseas borrar todo tu historial de intentos? Esta acción no se puede deshacer.")) {
+                examHistory = [];
+                localStorage.removeItem('cgr_exam_history');
+                renderHistory();
+            }
+        }
+
+        function returnToMenu() {
+            document.getElementById('screen-results').classList.add('hidden');
+            document.getElementById('screen-setup').classList.remove('hidden');
+            document.getElementById('header-timer').classList.remove('bg-red-600', 'border-red-500', 'animate-pulse');
+            document.getElementById('header-timer').classList.add('bg-blue-800', 'border-blue-700');
+            renderHistory(); // Actualizar tabla al volver
+            window.scrollTo(0,0);
+        }
+    </script>
+
+    <footer class="w-full text-center text-xs text-gray-500 py-4">
+        <div>by Faiver Vargas</div>
+        <div>© Todos los derechos reservados.</div>
+    </footer>
+</body>
+</html>

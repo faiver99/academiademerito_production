@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "buildCommand": "echo \"window.APP_CONFIG = { BACKEND_API_URL: '$BACKEND_API_URL' };\" > app-config.js",
+  "outputDirectory": ".",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}
